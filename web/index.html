@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Todo List</title>
+    <style>
+        body { font-family: sans-serif; max-width: 500px; margin: 40px auto; padding: 0 20px; }
+        .form-group { margin-bottom: 15px; }
+        .form-group label { display: block; margin-bottom: 5px; }
+        .form-group input, .form-group textarea { width: 100%; padding: 8px; box-sizing: border-box; }
+        button { padding: 10px 15px; background: #28a745; color: white; border: none; cursor: pointer; }
+        button:hover { background: #218838; }
+        ul { list-style: none; padding: 0; }
+        li { padding: 10px; border-bottom: 1px solid #ddd; }
+    </style>
+</head>
+<body>
+
+<h2>Создать новую задачу</h2>
+<form id="taskForm">
+    <div class="form-group">
+        <label for="title">Название:</label>
+        <input type="text" id="title" required>
+    </div>
+    <div class="form-group">
+        <label for="description">Описание:</label>
+        <textarea id="description" rows="2"></textarea>
+    </div>
+    <button type="submit">Добавить задачу</button>
+</form>
+
+<hr style="margin: 30px 0;">
+
+<h2>Список задач</h2>
+<button id="loadTasksBtn" style="background: #007bff;">Обновить список</button>
+
+<ul id="taskList"></ul>
+
+<script>
+    const API_URL = 'http://localhost:8080/api/tasks';
+
+    // 1. Загрузка списка задач (GET)
+    async function fetchTasks() {
+        try {
+            const response = await fetch(API_URL);
+            if (!response.ok) throw new Error('Ошибка сети');
+
+            const tasks = await response.json();
+            const taskList = document.getElementById('taskList');
+            taskList.innerHTML = '';
+
+            tasks.forEach(task => {
+                const li = document.createElement('li');
+                li.innerHTML = `
+                        <strong>${task.title}</strong>
+                        <p style="margin: 5px 0 0 0; color: #666;">${task.description || 'Без описания'}</p>
+                    `;
+                taskList.appendChild(li);
+            });
+        } catch (error) {
+            console.error('Ошибка:', error);
+        }
+    }
+
+    // 2. Создание задачи (POST)
+    document.getElementById('taskForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+
+        // Отправляем ТОЛЬКО title и description
+        const newTask = {
+            title: document.getElementById('title').value,
+            description: document.getElementById('description').value,
+            status: document.getElementById('status') ? document.getElementById('status').value : 'TODO'
+        };
+
+        try {
+            const response = await fetch(API_URL, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(newTask)
+            });
+
+            if (response.ok) {
+                document.getElementById('taskForm').reset();
+                fetchTasks(); // Перерисовываем список
+            } else {
+                alert('Сервер вернул ошибку: ' + response.status);
+            }
+        } catch (error) {
+            console.error('Ошибка отправки:', error);
+            alert('Не удалось отправить запрос.');
+        }
+    });
+
+    document.getElementById('loadTasksBtn').addEventListener('click', fetchTasks);
+
+    // Загружаем задачи при открытии страницы
+    fetchTasks();
+</script>
+</body>
+</html>

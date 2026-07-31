@@ -8,6 +8,10 @@ import java.time.LocalTime;
 @Entity
 public class Task
 {
+
+    public Task() {
+    }
+
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
