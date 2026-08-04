@@ -3,100 +3,147 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Todo List</title>
-    <style>
-        body { font-family: sans-serif; max-width: 500px; margin: 40px auto; padding: 0 20px; }
-        .form-group { margin-bottom: 15px; }
-        .form-group label { display: block; margin-bottom: 5px; }
-        .form-group input, .form-group textarea { width: 100%; padding: 8px; box-sizing: border-box; }
-        button { padding: 10px 15px; background: #28a745; color: white; border: none; cursor: pointer; }
-        button:hover { background: #218838; }
-        ul { list-style: none; padding: 0; }
-        li { padding: 10px; border-bottom: 1px solid #ddd; }
-    </style>
+    <title>Pocket — Tasks</title>
+    <link rel="stylesheet" href="style.css">
 </head>
 <body>
 
-<h2>Создать новую задачу</h2>
-<form id="taskForm">
-    <div class="form-group">
-        <label for="title">Название:</label>
-        <input type="text" id="title" required>
+<!-- Затемнение фона при открытом меню или модалке -->
+<div class="overlay" id="overlay"></div>
+
+<!-- Навбар -->
+<header class="navbar">
+    <button class="icon-btn" id="menu-toggle" aria-label="Открыть меню" aria-expanded="false">
+        <span class="bar"></span>
+        <span class="bar"></span>
+        <span class="bar"></span>
+    </button>
+
+    <nav class="navbar__tabs">
+        <button class="tab tab--active">Tasks</button>
+        <button class="tab">Inventory</button>
+    </nav>
+
+    <span class="navbar__title">Pocket</span>
+
+    <div class="navbar__right">
+        <span class="pill pill--location" id="current-location">cur loc &gt; ???</span>
+
+        <button class="profile-btn" id="profile-btn">
+            <span class="avatar">PP</span>
+            <span class="profile-btn__name" id="user-nickname">nickname</span>
+        </button>
+
+        <button class="logout-btn" id="logout-btn" aria-label="Log out">Log out</button>
     </div>
-    <div class="form-group">
-        <label for="description">Описание:</label>
-        <textarea id="description" rows="2"></textarea>
+</header>
+
+<!-- Боковое меню, скрыто по умолчанию -->
+<aside class="side-menu" id="side-menu">
+    <div class="side-menu__header">Меню</div>
+
+    <div class="side-menu__section">
+        <p class="side-menu__label">Группы</p>
+        <button class="side-menu__btn" data-group="all">Всё &gt;</button>
+        <button class="side-menu__btn" data-group="study">Учёба &gt;</button>
+        <button class="side-menu__btn" data-group="work">Работа &gt;</button>
     </div>
-    <button type="submit">Добавить задачу</button>
-</form>
 
-<hr style="margin: 30px 0;">
+    <button class="side-menu__btn side-menu__btn--wide">Хронология</button>
 
-<h2>Список задач</h2>
-<button id="loadTasksBtn" style="background: #007bff;">Обновить список</button>
+    <div class="side-menu__section">
+        <p class="side-menu__label">Kits</p>
+        <button class="side-menu__btn">Список покупок</button>
+        <button class="side-menu__btn">Вещи для прогулки</button>
+        <button class="side-menu__btn side-menu__btn--accent">+ Создать новый кит</button>
+    </div>
 
-<ul id="taskList"></ul>
+    <button class="side-menu__btn side-menu__btn--wide">Карта</button>
+</aside>
 
-<script>
-    const API_URL = 'http://localhost:8080/api/tasks';
+<!-- Основной контент -->
+<main class="content">
+    <div class="content__toolbar">
+        <button class="add-task-btn" id="add-task-btn">+ Add new task</button>
+    </div>
 
-    // 1. Загрузка списка задач (GET)
-    async function fetchTasks() {
-        try {
-            const response = await fetch(API_URL);
-            if (!response.ok) throw new Error('Ошибка сети');
+    <!-- Сетка задач, заполняется скриптом из массива tasks (script.js) -->
+    <section class="task-grid" id="task-grid"></section>
+</main>
 
-            const tasks = await response.json();
-            const taskList = document.getElementById('taskList');
-            taskList.innerHTML = '';
+<!-- Модалка создания задачи -->
+<div class="modal" id="task-modal" aria-hidden="true">
+    <form class="modal__box" id="task-form">
+        <div class="modal__header">
+            <h2>Новая задача</h2>
+            <button type="button" class="modal__close" id="modal-close" aria-label="Закрыть">✕</button>
+        </div>
 
-            tasks.forEach(task => {
-                const li = document.createElement('li');
-                li.innerHTML = `
-                        <strong>${task.title}</strong>
-                        <p style="margin: 5px 0 0 0; color: #666;">${task.description || 'Без описания'}</p>
-                    `;
-                taskList.appendChild(li);
-            });
-        } catch (error) {
-            console.error('Ошибка:', error);
-        }
-    }
+        <label class="field">
+            Название
+            <input type="text" name="name" required>
+        </label>
 
-    // 2. Создание задачи (POST)
-    document.getElementById('taskForm').addEventListener('submit', async (e) => {
-        e.preventDefault();
+        <label class="field">
+            Статус
+            <select name="status">
+                <option>To do</option>
+                <option>In progress</option>
+                <option>Done</option>
+            </select>
+        </label>
 
-        // Отправляем ТОЛЬКО title и description
-        const newTask = {
-            title: document.getElementById('title').value,
-            description: document.getElementById('description').value,
-            status: document.getElementById('status') ? document.getElementById('status').value : 'TODO'
-        };
+        <label class="field">
+            Режим дедлайна
+            <select name="deadlineMode" id="deadline-mode">
+                <option value="time">Время</option>
+                <option value="date">Дата</option>
+            </select>
+        </label>
 
-        try {
-            const response = await fetch(API_URL, {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify(newTask)
-            });
+        <label class="field">
+            Описание (по одному пункту на строку)
+            <textarea name="description" rows="3"></textarea>
+        </label>
 
-            if (response.ok) {
-                document.getElementById('taskForm').reset();
-                fetchTasks(); // Перерисовываем список
-            } else {
-                alert('Сервер вернул ошибку: ' + response.status);
-            }
-        } catch (error) {
-            console.error('Ошибка отправки:', error);
-            alert('Не удалось отправить запрос.');
-        }
-    });
+        <div class="field-row">
+            <label class="field">
+                Начало
+                <input type="time" name="timeStart">
+            </label>
+            <label class="field">
+                Конец
+                <input type="time" name="timeEnd">
+            </label>
+        </div>
 
-    document.getElementById('loadTasksBtn').addEventListener('click', fetchTasks);
+        <label class="field" id="deadline-time-field">
+            Дедлайн
+            <input type="time" name="deadline">
+        </label>
 
-    // Загружаем задачи при открытии страницы
-    fetchTasks();
-</script>
+        <label class="field hidden" id="deadline-date-field">
+            Дедлайн по дате
+            <input type="date" name="deadlineDate">
+        </label>
+
+        <label class="field">
+            Дата
+            <input type="date" name="date">
+        </label>
+
+        <label class="field">
+            Локация
+            <input type="text" name="location">
+        </label>
+
+        <div class="modal__actions">
+            <button type="button" class="btn btn--ghost" id="modal-cancel">Отмена</button>
+            <button type="submit" class="btn btn--primary">Создать</button>
+        </div>
+    </form>
+</div>
+
+<script src="script.js"></script>
 </body>
 </html>

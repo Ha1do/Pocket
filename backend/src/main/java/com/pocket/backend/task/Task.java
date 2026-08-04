@@ -26,6 +26,8 @@ public class Task
     private LocalDate date;
     private LocalTime startTime;
     private LocalTime endTime;
+    private LocalTime deadline;
+    private LocalDate deadlineDate;
 
     private String address;  // TEXT
 //    private String location; // GEOGRAPHY(Point, 4326)
@@ -98,6 +100,26 @@ public class Task
     public void setEndTime(LocalTime endTime)
     {
         this.endTime = endTime;
+    }
+
+    public LocalTime getDeadline()
+    {
+        return deadline;
+    }
+
+    public void setDeadline(LocalTime deadline)
+    {
+        this.deadline = deadline;
+    }
+
+    public LocalDate getDeadlineDate()
+    {
+        return deadlineDate;
+    }
+
+    public void setDeadlineDate(LocalDate deadlineDate)
+    {
+        this.deadlineDate = deadlineDate;
     }
 
     public String getAddress()
