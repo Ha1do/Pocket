@@ -1,0 +1,59 @@
+.group {
+  display: inline-flex;
+  padding: 3px;
+  gap: 2px;
+  border-radius: 9px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  max-width: 100%;
+  overflow-x: auto;
+}
+
+.full {
+  display: flex;
+}
+
+.full .option {
+  flex: 1;
+}
+
+.option {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--text-muted);
+  font-weight: 550;
+  white-space: nowrap;
+  text-decoration: none;
+  transition: background 120ms, color 120ms;
+}
+
+.md .option {
+  height: 30px;
+  padding: 0 12px;
+}
+
+.sm .option {
+  height: 26px;
+  padding: 0 9px;
+  font-size: 13px;
+}
+
+.option:hover {
+  color: var(--text);
+}
+
+.option svg {
+  width: 15px;
+  height: 15px;
+}
+
+.active {
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: var(--shadow-sm);
+}

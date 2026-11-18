@@ -1,144 +1,80 @@
 package com.pocket.backend.task;
 
-import jakarta.persistence.*;
+import com.pocket.backend.common.BaseEntity;
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
 
+import java.time.Instant;
 import java.time.LocalDate;
 import java.time.LocalTime;
 
 @Entity
-public class Task
-{
+public class Task extends BaseEntity {
 
-    public Task() {
-    }
-
-    @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id;
-
+    @Column(nullable = false, length = 200)
     private String title;
-    private String description;
 
-    // Enum type (T0D0, IN_PROGRESS, DONE, CANCELLED, RESCHEDULED)
+    private String notes;
+
     @Enumerated(EnumType.STRING)
-    private TaskStatus status;
+    @Column(nullable = false)
+    private TaskStatus status = TaskStatus.TODO;
 
-    private LocalDate date;
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false)
+    private TaskPriority priority = TaskPriority.MEDIUM;
+
+    /** Day the task is planned for; together with start/end it becomes a block on the timeline. */
+    private LocalDate plannedDate;
     private LocalTime startTime;
     private LocalTime endTime;
-    private LocalTime deadline;
-    private LocalDate deadlineDate;
 
-    private String address;  // TEXT
-//    private String location; // GEOGRAPHY(Point, 4326)
+    private LocalDate dueDate;
+    private LocalTime dueTime;
 
-    // Getters and Setters
-    public Long getId() {
-        return id;
+    private String location;
+
+    private Instant completedAt;
+
+    public void changeStatus(TaskStatus newStatus) {
+        if (newStatus == TaskStatus.DONE && status != TaskStatus.DONE) {
+            completedAt = Instant.now();
+        } else if (newStatus != TaskStatus.DONE) {
+            completedAt = null;
+        }
+        status = newStatus;
     }
 
-    public void setId(Long id)
-    {
-        this.id = id;
-    }
+    public String getTitle() { return title; }
+    public void setTitle(String title) { this.title = title; }
 
-    public String getTitle()
-    {
-        return title;
-    }
+    public String getNotes() { return notes; }
+    public void setNotes(String notes) { this.notes = notes; }
 
-    public void setTitle(String title)
-    {
-        this.title = title;
-    }
+    public TaskStatus getStatus() { return status; }
 
-    public String getDescription()
-    {
-        return description;
-    }
+    public TaskPriority getPriority() { return priority; }
+    public void setPriority(TaskPriority priority) { this.priority = priority; }
 
-    public void setDescription(String description)
-    {
-        this.description = description;
-    }
+    public LocalDate getPlannedDate() { return plannedDate; }
+    public void setPlannedDate(LocalDate plannedDate) { this.plannedDate = plannedDate; }
 
-    public TaskStatus getStatus()
-    {
-        return status;
-    }
+    public LocalTime getStartTime() { return startTime; }
+    public void setStartTime(LocalTime startTime) { this.startTime = startTime; }
 
-    public void setStatus(TaskStatus status)
-    {
-        this.status = status;
-    }
+    public LocalTime getEndTime() { return endTime; }
+    public void setEndTime(LocalTime endTime) { this.endTime = endTime; }
 
-    public LocalDate getDate()
-    {
-        return date;
-    }
+    public LocalDate getDueDate() { return dueDate; }
+    public void setDueDate(LocalDate dueDate) { this.dueDate = dueDate; }
 
-    public void setDate(LocalDate date)
-    {
-        this.date = date;
-    }
+    public LocalTime getDueTime() { return dueTime; }
+    public void setDueTime(LocalTime dueTime) { this.dueTime = dueTime; }
 
-    public LocalTime getStartTime()
-    {
-        return startTime;
-    }
+    public String getLocation() { return location; }
+    public void setLocation(String location) { this.location = location; }
 
-    public void setStartTime(LocalTime startTime)
-    {
-        this.startTime = startTime;
-    }
-
-    public LocalTime getEndTime()
-    {
-        return endTime;
-    }
-
-    public void setEndTime(LocalTime endTime)
-    {
-        this.endTime = endTime;
-    }
-
-    public LocalTime getDeadline()
-    {
-        return deadline;
-    }
-
-    public void setDeadline(LocalTime deadline)
-    {
-        this.deadline = deadline;
-    }
-
-    public LocalDate getDeadlineDate()
-    {
-        return deadlineDate;
-    }
-
-    public void setDeadlineDate(LocalDate deadlineDate)
-    {
-        this.deadlineDate = deadlineDate;
-    }
-
-    public String getAddress()
-    {
-        return address;
-    }
-
-    public void setAddress(String address)
-    {
-        this.address = address;
-    }
-
-//    public String getLocation()
-//    {
-//        return location;
-//    }
-
-//    public void setLocation(String location)
-//    {
-//        this.location = location;
-//    }
+    public Instant getCompletedAt() { return completedAt; }
 }

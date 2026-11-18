@@ -1,0 +1,33 @@
+.box {
+  --ring: var(--border-strong);
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 20px;
+  height: 20px;
+  padding: 0;
+  border: 2px solid var(--ring);
+  border-radius: 50%;
+  background: transparent;
+  color: transparent;
+  transition: background 120ms, color 120ms, border-color 120ms;
+}
+
+.box svg {
+  width: 12px;
+  height: 12px;
+}
+
+.box:hover {
+  color: var(--ring);
+}
+
+.checked {
+  background: var(--ring);
+  border-color: var(--ring);
+  color: var(--surface);
+}
+
+.checked:hover {
+  color: var(--surface);
+}

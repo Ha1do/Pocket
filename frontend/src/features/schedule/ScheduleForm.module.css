@@ -1,0 +1,36 @@
+.swatch {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.days {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.day {
+  flex: 1;
+  min-width: 42px;
+  height: 34px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--text-muted);
+  font-weight: 550;
+  transition: background 120ms, color 120ms, border-color 120ms;
+}
+
+.day:hover {
+  border-color: var(--border-strong);
+  color: var(--text);
+}
+
+.dayOn,
+.dayOn:hover {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-text);
+}

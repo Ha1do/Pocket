@@ -1,0 +1,8 @@
+**/node_modules
+**/build
+**/dist
+**/.gradle
+.idea
+.git
+web
+**/application-local.properties

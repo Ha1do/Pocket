@@ -1,0 +1,87 @@
+.picker {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+}
+
+.days {
+  display: flex;
+  gap: 2px;
+  min-width: 0;
+}
+
+.day {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1px;
+  width: 46px;
+  padding: 5px 0 4px;
+  border: 1px solid transparent;
+  border-radius: 9px;
+  background: transparent;
+  color: var(--text-muted);
+  transition: background 120ms;
+}
+
+.day:hover {
+  background: var(--surface-hover);
+}
+
+.weekday {
+  font-size: 11px;
+  font-weight: 550;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+
+.number {
+  font-size: 16px;
+  font-weight: 650;
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+}
+
+.dot {
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: transparent;
+}
+
+.dotOn {
+  background: var(--text-subtle);
+}
+
+.today .number,
+.today .weekday {
+  color: var(--accent);
+}
+
+.selected {
+  background: var(--surface);
+  border-color: var(--border);
+  box-shadow: var(--shadow-sm);
+}
+
+.selected:hover {
+  background: var(--surface);
+}
+
+@media (max-width: 600px) {
+  .picker {
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  .day {
+    width: auto;
+    flex: 1;
+    min-width: 36px;
+  }
+
+  .days {
+    flex: 1;
+  }
+}

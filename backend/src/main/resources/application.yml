@@ -1,0 +1,29 @@
+spring:
+  application:
+    name: pocket
+  config:
+    # Local overrides (DB password etc.) live in a git-ignored file
+    import: optional:classpath:application-local.properties
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/pocket_db}
+    username: ${DB_USER:postgres}
+    password: ${DB_PASSWORD:postgres}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate:
+        default_schema: pocket
+  flyway:
+    schemas: pocket
+    default-schema: pocket
+  mvc:
+    problemdetails:
+      enabled: true
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health

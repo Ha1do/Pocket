@@ -1,0 +1,200 @@
+/* ---------- Design tokens ----------
+   Every component reads colors/spacing from here, so the whole app can be
+   re-themed by editing this one block. */
+:root {
+  --font-sans: "Inter Variable", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+
+  --bg: #f6f5f2;
+  --surface: #ffffff;
+  --surface-2: #f0eee9;
+  --surface-hover: #f3f1ec;
+  --border: #e4e1da;
+  --border-strong: #cfcbc2;
+  --text: #1d1c1a;
+  --text-muted: #6d6a64;
+  --text-subtle: #9a968e;
+
+  --accent: #3d63dd;
+  --accent-hover: #3253c2;
+  --accent-soft: #e7edfc;
+  --accent-text: #ffffff;
+
+  --danger: #d13d2f;
+  --danger-soft: #fbe9e6;
+  --warning: #b86e00;
+  --warning-soft: #fdf1dc;
+  --success: #2f8a4c;
+  --success-soft: #e3f3e7;
+
+  /* Schedule kinds */
+  --kind-class: #3d63dd;
+  --kind-class-soft: #e7edfc;
+  --kind-work: #c26a00;
+  --kind-work-soft: #fcefd9;
+  --kind-sport: #2f8a4c;
+  --kind-sport-soft: #e1f2e5;
+  --kind-other: #8250c4;
+  --kind-other-soft: #f0e8fa;
+  --kind-task: #1d1c1a;
+  --kind-task-soft: #ffffff;
+
+  /* Priorities */
+  --prio-urgent: #d13d2f;
+  --prio-high: #e07a1f;
+  --prio-medium: #3d63dd;
+  --prio-low: #9a968e;
+
+  --radius-sm: 6px;
+  --radius: 10px;
+  --radius-lg: 16px;
+  --shadow-sm: 0 1px 2px rgb(20 18 14 / 0.06);
+  --shadow: 0 1px 2px rgb(20 18 14 / 0.05), 0 4px 16px rgb(20 18 14 / 0.06);
+  --shadow-lg: 0 8px 40px rgb(20 18 14 / 0.18);
+
+  --navbar-h: 60px;
+  --content-max: 1200px;
+
+  color-scheme: light;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #121212;
+    --surface: #1b1b1a;
+    --surface-2: #232321;
+    --surface-hover: #252523;
+    --border: #2e2d2b;
+    --border-strong: #42403c;
+    --text: #ecebe8;
+    --text-muted: #a3a09a;
+    --text-subtle: #75726c;
+    --accent: #7090f0;
+    --accent-hover: #86a1f3;
+    --accent-soft: #1f2840;
+    --accent-text: #0f1424;
+    --danger: #f07164;
+    --danger-soft: #3a1d1a;
+    --warning: #f0a646;
+    --warning-soft: #36280f;
+    --success: #5cc27d;
+    --success-soft: #16301f;
+    --kind-class: #7090f0;
+    --kind-class-soft: #1f2840;
+    --kind-work: #f0a646;
+    --kind-work-soft: #33260f;
+    --kind-sport: #5cc27d;
+    --kind-sport-soft: #16301f;
+    --kind-other: #b38ae8;
+    --kind-other-soft: #2a1f3a;
+    --kind-task: #ecebe8;
+    --kind-task-soft: #232321;
+    --prio-urgent: #f07164;
+    --prio-high: #f0a646;
+    --prio-medium: #7090f0;
+    --prio-low: #75726c;
+    --shadow-sm: 0 1px 2px rgb(0 0 0 / 0.4);
+    --shadow: 0 1px 2px rgb(0 0 0 / 0.4), 0 4px 16px rgb(0 0 0 / 0.3);
+    --shadow-lg: 0 8px 40px rgb(0 0 0 / 0.6);
+    color-scheme: dark;
+  }
+}
+
+:root[data-theme="dark"] {
+  --bg: #121212;
+  --surface: #1b1b1a;
+  --surface-2: #232321;
+  --surface-hover: #252523;
+  --border: #2e2d2b;
+  --border-strong: #42403c;
+  --text: #ecebe8;
+  --text-muted: #a3a09a;
+  --text-subtle: #75726c;
+  --accent: #7090f0;
+  --accent-hover: #86a1f3;
+  --accent-soft: #1f2840;
+  --accent-text: #0f1424;
+  --danger: #f07164;
+  --danger-soft: #3a1d1a;
+  --warning: #f0a646;
+  --warning-soft: #36280f;
+  --success: #5cc27d;
+  --success-soft: #16301f;
+  --kind-class: #7090f0;
+  --kind-class-soft: #1f2840;
+  --kind-work: #f0a646;
+  --kind-work-soft: #33260f;
+  --kind-sport: #5cc27d;
+  --kind-sport-soft: #16301f;
+  --kind-other: #b38ae8;
+  --kind-other-soft: #2a1f3a;
+  --kind-task: #ecebe8;
+  --kind-task-soft: #232321;
+  --prio-urgent: #f07164;
+  --prio-high: #f0a646;
+  --prio-medium: #7090f0;
+  --prio-low: #75726c;
+  --shadow-sm: 0 1px 2px rgb(0 0 0 / 0.4);
+  --shadow: 0 1px 2px rgb(0 0 0 / 0.4), 0 4px 16px rgb(0 0 0 / 0.3);
+  --shadow-lg: 0 8px 40px rgb(0 0 0 / 0.6);
+  color-scheme: dark;
+}
+
+/* ---------- Base ---------- */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-sans);
+  font-size: 14px;
+  line-height: 1.45;
+  -webkit-font-smoothing: antialiased;
+  font-feature-settings: "cv11", "ss01";
+}
+
+h1,
+h2,
+h3,
+p {
+  margin: 0;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+.tabular {
+  font-variant-numeric: tabular-nums;
+}

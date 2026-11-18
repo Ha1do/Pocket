@@ -40,3 +40,15 @@ bin/
 
 ### Mac OS ###
 .DS_Store
+### Frontend ###
+node_modules/
+frontend/dist/
+frontend/.gradle/
+*.tsbuildinfo
+
+### Local secrets ###
+**/application-local.properties
+.env
+
+### Personal notes ###
+/где остановились.md
