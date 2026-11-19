@@ -1,5 +1,7 @@
 # Pocket
 
+[![CI](https://github.com/Ha1do/Pocket/actions/workflows/ci.yml/badge.svg)](https://github.com/Ha1do/Pocket/actions/workflows/ci.yml)
+
 A personal planner that combines three things I kept juggling in different apps:
 
 - **Tasks.** Plan tasks on a day's timeline or keep them in a priority-sorted backlog, with deadlines and locations.
