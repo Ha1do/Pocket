@@ -58,3 +58,9 @@
   color: var(--text-subtle);
   text-decoration: line-through;
 }
+
+.studyIcon {
+  width: 14px;
+  height: 14px;
+  color: var(--kind-class);
+}

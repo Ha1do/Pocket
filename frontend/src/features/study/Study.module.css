@@ -1,0 +1,442 @@
+/* ---------- Subject cards ---------- */
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 16px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  box-shadow: var(--shadow-sm);
+  color: inherit;
+  text-decoration: none;
+  transition: box-shadow 140ms, border-color 140ms;
+}
+
+.card:hover {
+  border-color: var(--border-strong);
+  box-shadow: var(--shadow);
+}
+
+.cardHead {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  min-width: 0;
+}
+
+.cardTitle {
+  font-size: 16px;
+  font-weight: 650;
+  overflow-wrap: anywhere;
+}
+
+.code {
+  flex-shrink: 0;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-subtle);
+}
+
+.next {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
+  font-size: 13px;
+  color: var(--text-muted);
+  min-width: 0;
+}
+
+.next svg {
+  width: 14px;
+  height: 14px;
+  flex-shrink: 0;
+}
+
+.next span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* ---------- Metrics: points bars and absence dots ---------- */
+
+.metric {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.metricHead {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 13px;
+}
+
+.metricLabel {
+  color: var(--text-muted);
+  font-weight: 550;
+}
+
+.metricValue {
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+}
+
+.metricValue small {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text-subtle);
+}
+
+.bar {
+  position: relative;
+  height: 8px;
+  border-radius: 999px;
+  background: var(--surface-2);
+  overflow: hidden;
+}
+
+.barFill {
+  height: 100%;
+  border-radius: inherit;
+  background: var(--accent);
+  transition: width 250ms;
+}
+
+.barFill.reached {
+  background: var(--success);
+}
+
+.barOpen {
+  position: absolute;
+  top: 0;
+  height: 100%;
+  background: repeating-linear-gradient(
+    -45deg,
+    color-mix(in srgb, var(--accent) 25%, transparent) 0 3px,
+    transparent 3px 6px
+  );
+}
+
+.barMin {
+  position: absolute;
+  top: -2px;
+  bottom: -2px;
+  width: 2px;
+  border-radius: 1px;
+  background: var(--text);
+  opacity: 0.55;
+}
+
+.metricNote {
+  font-size: 12px;
+  color: var(--text-subtle);
+}
+
+.metricNote.success {
+  color: var(--success);
+}
+
+.dots {
+  display: flex;
+  gap: 5px;
+  flex-wrap: wrap;
+}
+
+.dot {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  border: 1.5px solid var(--border-strong);
+}
+
+.dot.used {
+  border-color: var(--warning);
+  background: var(--warning);
+}
+
+.dot.over {
+  border-color: var(--danger);
+  background: var(--danger);
+}
+
+.absenceRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.toneWarning {
+  color: var(--warning);
+}
+
+.toneDanger {
+  color: var(--danger);
+}
+
+/* ---------- Assessment row ---------- */
+
+.row {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 10px 10px 10px 16px;
+  border-top: 1px solid var(--border);
+  cursor: pointer;
+  transition: background 100ms;
+}
+
+.row:hover {
+  background: var(--surface-hover);
+}
+
+.row:focus-visible {
+  outline-offset: -2px;
+}
+
+.rowMain {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  flex: 1;
+  min-width: 0;
+  padding-top: 1px;
+}
+
+.rowTitle {
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+
+.rowSubject {
+  color: var(--text-muted);
+  font-weight: 450;
+}
+
+.meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.score {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.done .rowTitle {
+  color: var(--text-subtle);
+  text-decoration: line-through;
+}
+
+.planButton {
+  flex-shrink: 0;
+}
+
+/* ---------- Subject page ---------- */
+
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+  gap: 16px;
+  align-items: start;
+}
+
+.side {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+}
+
+.panelBody {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 4px 16px 16px;
+}
+
+.back {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--text-muted);
+  font-weight: 550;
+  text-decoration: none;
+}
+
+.back:hover {
+  color: var(--text);
+}
+
+.back svg {
+  width: 16px;
+  height: 16px;
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+}
+
+.listItem {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 16px;
+  border-top: 1px solid var(--border);
+  min-width: 0;
+}
+
+button.listItem {
+  width: 100%;
+  border-left: none;
+  border-right: none;
+  border-bottom: none;
+  background: transparent;
+  text-align: left;
+}
+
+button.listItem:hover {
+  background: var(--surface-hover);
+}
+
+.listMain {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  flex: 1;
+  min-width: 0;
+}
+
+.listTitle {
+  font-weight: 550;
+}
+
+.listMeta {
+  font-size: 12.5px;
+  color: var(--text-muted);
+}
+
+.swatch {
+  width: 4px;
+  align-self: stretch;
+  border-radius: 2px;
+  background: var(--kind-class);
+  flex-shrink: 0;
+}
+
+.swatch.lecture {
+  background: color-mix(in srgb, var(--kind-class) 40%, var(--surface-2));
+}
+
+.addAbsence {
+  display: flex;
+  gap: 8px;
+  padding: 0 16px 14px;
+}
+
+.addAbsence input {
+  flex: 1;
+  min-width: 0;
+}
+
+.hint {
+  padding: 0 16px 14px;
+  color: var(--text-subtle);
+  font-size: 13px;
+}
+
+@media (max-width: 900px) {
+  .layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.semesterPreview {
+  padding: 9px 12px;
+  border-radius: var(--radius);
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-weight: 550;
+}
+
+.banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 16px;
+  padding: 12px 16px;
+  border: 1px dashed var(--border-strong);
+  border-radius: var(--radius-lg);
+  color: var(--text-muted);
+}
+
+/* ---------- .ics import preview ---------- */
+
+.importList {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  max-height: 46vh;
+  overflow-y: auto;
+}
+
+.importGroup {
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+
+.importSubject {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 9px 12px;
+  background: var(--surface-2);
+  border-radius: var(--radius) var(--radius) 0 0;
+}
+
+.importRow {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  padding: 8px 12px;
+  border-top: 1px solid var(--border);
+}
+
+.importTime {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.importDuplicate {
+  opacity: 0.55;
+}
+
+.emptyActions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+}

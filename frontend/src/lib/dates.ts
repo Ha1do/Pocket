@@ -8,9 +8,9 @@ export const DAYS: DayOfWeek[] = ["MONDAY", "TUESDAY", "WEDNESDAY", "THURSDAY", 
 /** A known Monday; adding the weekday index gives a date with that weekday. */
 const REFERENCE_MONDAY = new Date(2024, 0, 1);
 
-/** "MONDAY" -> "Mon" / "пн" in the given locale */
+/** "MONDAY" -> "Mo" / "пн" in the given locale (two letters, like calendars) */
 export const dayShort = (day: DayOfWeek, locale: Locale) =>
-  format(addDays(REFERENCE_MONDAY, DAYS.indexOf(day)), "EEE", { locale });
+  format(addDays(REFERENCE_MONDAY, DAYS.indexOf(day)), "EEEEEE", { locale });
 
 /** Local date -> "yyyy-MM-dd" (never use toISOString: it shifts to UTC). */
 export const toISODate = (date: Date) => format(date, "yyyy-MM-dd");

@@ -52,3 +52,7 @@ frontend/.gradle/
 
 ### Personal notes ###
 /где остановились.md
+
+### Downloaded calendars (personal timetable) ###
+*.ics
+*.ICS

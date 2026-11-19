@@ -38,6 +38,9 @@ public class Task extends BaseEntity {
 
     private Instant completedAt;
 
+    /** Set when this task is time set aside for a test or assignment. */
+    private Long assessmentId;
+
     public void changeStatus(TaskStatus newStatus) {
         if (newStatus == TaskStatus.DONE && status != TaskStatus.DONE) {
             completedAt = Instant.now();
@@ -77,4 +80,7 @@ public class Task extends BaseEntity {
     public void setLocation(String location) { this.location = location; }
 
     public Instant getCompletedAt() { return completedAt; }
+
+    public Long getAssessmentId() { return assessmentId; }
+    public void setAssessmentId(Long assessmentId) { this.assessmentId = assessmentId; }
 }

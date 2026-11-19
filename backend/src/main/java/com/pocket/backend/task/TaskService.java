@@ -2,6 +2,7 @@ package com.pocket.backend.task;
 
 import com.pocket.backend.common.InvalidRequestException;
 import com.pocket.backend.common.NotFoundException;
+import com.pocket.backend.study.AssessmentRepository;
 import static com.pocket.backend.common.Text.blankToNull;
 import com.pocket.backend.task.TaskDtos.TaskRequest;
 import com.pocket.backend.task.TaskDtos.TaskResponse;
@@ -16,9 +17,11 @@ import java.util.List;
 public class TaskService {
 
     private final TaskRepository repository;
+    private final AssessmentRepository assessments;
 
-    public TaskService(TaskRepository repository) {
+    public TaskService(TaskRepository repository, AssessmentRepository assessments) {
         this.repository = repository;
+        this.assessments = assessments;
     }
 
     @Transactional(readOnly = true)
@@ -59,8 +62,12 @@ public class TaskService {
         return repository.findById(id).orElseThrow(() -> new NotFoundException("Task", id));
     }
 
-    private static void apply(Task task, TaskRequest request) {
+    private void apply(Task task, TaskRequest request) {
         validateTiming(request);
+        if (request.assessmentId() != null && !assessments.existsById(request.assessmentId())) {
+            throw new InvalidRequestException("assessmentId", "Assessment not found");
+        }
+        task.setAssessmentId(request.assessmentId());
         task.setTitle(request.title().strip());
         task.setNotes(blankToNull(request.notes()));
         task.setPriority(request.priority() != null ? request.priority() : TaskPriority.MEDIUM);

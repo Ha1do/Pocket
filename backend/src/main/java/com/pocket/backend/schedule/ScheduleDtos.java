@@ -22,8 +22,20 @@ public final class ScheduleDtos {
             @Size(max = 200) String location,
             @Size(max = 5000) String notes,
             LocalDate validFrom,
-            LocalDate validUntil
+            LocalDate validUntil,
+            Long subjectId,
+            ClassType classType,
+            Boolean attendanceRequired
     ) {
+    }
+
+    public record CancellationRequest(@Size(max = 200) String note) {
+    }
+
+    public record CancellationResponse(Long id, Long scheduleEntryId, LocalDate date, String note) {
+        static CancellationResponse from(Cancellation c) {
+            return new CancellationResponse(c.getId(), c.getScheduleEntryId(), c.getDate(), c.getNote());
+        }
     }
 
     public record ScheduleResponse(
@@ -36,12 +48,16 @@ public final class ScheduleDtos {
             String location,
             String notes,
             LocalDate validFrom,
-            LocalDate validUntil
+            LocalDate validUntil,
+            Long subjectId,
+            ClassType classType,
+            boolean attendanceRequired
     ) {
         static ScheduleResponse from(ScheduleEntry e) {
             return new ScheduleResponse(e.getId(), e.getTitle(), e.getKind(), e.getDayOfWeek(),
                     e.getStartTime(), e.getEndTime(), e.getLocation(), e.getNotes(),
-                    e.getValidFrom(), e.getValidUntil());
+                    e.getValidFrom(), e.getValidUntil(),
+                    e.getSubjectId(), e.getClassType(), e.isAttendanceRequired());
         }
     }
 }

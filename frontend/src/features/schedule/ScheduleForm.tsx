@@ -1,19 +1,29 @@
+import { format, parseISO } from "date-fns";
 import { Trash2 } from "lucide-react";
 import { useState } from "react";
 import { ApiError } from "../../api/client";
-import { useDeleteScheduleEntry, useSaveScheduleEntry } from "../../api/schedule";
-import type { DayOfWeek, ScheduleEntry, ScheduleInput, ScheduleKind } from "../../api/types";
+import {
+  useCancellations,
+  useDeleteScheduleEntry,
+  useSaveScheduleEntry,
+  useToggleCancellation,
+} from "../../api/schedule";
+import { useAbsences, useDeleteAbsence, useMarkAbsence, useSubjects } from "../../api/study";
+import type { ClassType, DayOfWeek, ScheduleEntry, ScheduleInput, ScheduleKind } from "../../api/types";
 import { Button } from "../../components/ui/Button";
-import { Field, FieldGroup, FieldRow, Input, Textarea } from "../../components/ui/Field";
+import { CheckField, Field, FieldGroup, FieldRow, Input, Select, Textarea } from "../../components/ui/Field";
 import { Modal } from "../../components/ui/Modal";
 import { Segmented } from "../../components/ui/Segmented";
 import { useToast } from "../../components/ui/Toast";
 import { useI18n } from "../../i18n/i18n";
 import { cx } from "../../lib/cx";
 import { DAYS, dayShort, shortTime } from "../../lib/dates";
+import { cancelledSet, isCancelled } from "../../lib/study";
+import { capitalize } from "../../lib/text";
 import styles from "./ScheduleForm.module.css";
 
-export type ScheduleFormTarget = { entry: ScheduleEntry } | { defaults: Partial<ScheduleInput> };
+/** `date`: the concrete day the entry was opened from (timeline): enables absence / "no class this day". */
+export type ScheduleFormTarget = { entry: ScheduleEntry; date?: string } | { defaults: Partial<ScheduleInput> };
 
 const KINDS: ScheduleKind[] = ["CLASS", "WORK", "SPORT", "OTHER"];
 const orNull = (v: string) => (v.trim() === "" ? null : v.trim());
@@ -34,12 +44,74 @@ export function ScheduleForm({ target, onClose }: { target: ScheduleFormTarget; 
   const [notes, setNotes] = useState(initial.notes ?? "");
   const [validFrom, setValidFrom] = useState(initial.validFrom ?? "");
   const [validUntil, setValidUntil] = useState(initial.validUntil ?? "");
+  const [subjectId, setSubjectId] = useState(initial.subjectId?.toString() ?? "");
+  const [classType, setClassType] = useState<ClassType>(initial.classType ?? "EXERCISE");
+  const [attendanceRequired, setAttendanceRequired] = useState(initial.attendanceRequired ?? true);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [saving, setSaving] = useState(false);
 
   const save = useSaveScheduleEntry();
   const remove = useDeleteScheduleEntry();
   const toast = useToast();
+  const subjects = useSubjects().data ?? [];
+  const absences = useAbsences().data ?? [];
+  const cancellations = useCancellations().data;
+  const toggleCancellation = useToggleCancellation();
+  const markAbsence = useMarkAbsence();
+  const deleteAbsence = useDeleteAbsence();
+
+  const subject = kind === "CLASS" ? subjects.find((s) => String(s.id) === subjectId) : undefined;
+  const linkedSubjectId = kind === "CLASS" && subjectId !== "" ? Number(subjectId) : null;
+  // Absence for the concrete day this class was opened from (only for saved classes of a subject)
+  const occurrenceDate = "entry" in target ? target.date : undefined;
+  const absence =
+    existing?.subjectId && occurrenceDate
+      ? absences.find((a) => a.subjectId === existing.subjectId && a.date === occurrenceDate)
+      : undefined;
+
+  const toggleAbsence = () => {
+    if (!existing?.subjectId || !occurrenceDate) return;
+    if (absence) {
+      deleteAbsence.mutate(absence.id, { onSuccess: () => toast({ message: f.absentRemoved }) });
+    } else {
+      markAbsence.mutate(
+        { subjectId: existing.subjectId, date: occurrenceDate },
+        {
+          onSuccess: () => toast({ message: f.absentMarked }),
+          onError: (err) => toast({ message: err.message, tone: "error" }),
+        },
+      );
+    }
+  };
+
+  // "No class this day": skips just this occurrence
+  const cancelled =
+    existing && occurrenceDate ? isCancelled(cancelledSet(cancellations), existing.id, occurrenceDate) : false;
+  const toggleCancelled = () => {
+    if (!existing || !occurrenceDate) return;
+    toggleCancellation.mutate(
+      { entryId: existing.id, date: occurrenceDate, cancelled: !cancelled },
+      {
+        onSuccess: () => {
+          toast({ message: cancelled ? f.restoredToast : f.cancelledToast });
+          onClose();
+        },
+        onError: (err) => toast({ message: err.message, tone: "error" }),
+      },
+    );
+  };
+
+  const changeSubject = (id: string) => {
+    setSubjectId(id);
+    const picked = subjects.find((s) => String(s.id) === id);
+    if (picked && !title.trim()) setTitle(picked.name);
+  };
+
+  const changeClassType = (next: ClassType) => {
+    setClassType(next);
+    // Exercises are usually compulsory, lectures usually not; the checkbox can still be changed
+    setAttendanceRequired(next === "EXERCISE");
+  };
 
   const toggleDay = (day: DayOfWeek) => {
     setErrors((e) => ({ ...e, dayOfWeek: "" }));
@@ -68,6 +140,10 @@ export function ScheduleForm({ target, onClose }: { target: ScheduleFormTarget; 
       notes: orNull(notes),
       validFrom: orNull(validFrom),
       validUntil: orNull(validUntil),
+      // From the form state, not the loaded list, so a slow subjects request can't drop the link
+      subjectId: linkedSubjectId,
+      classType: linkedSubjectId !== null ? classType : null,
+      attendanceRequired: linkedSubjectId !== null ? attendanceRequired : false,
     };
 
     setSaving(true);
@@ -119,6 +195,38 @@ export function ScheduleForm({ target, onClose }: { target: ScheduleFormTarget; 
         </>
       }
     >
+      {existing && occurrenceDate && (
+        <div className={cx(styles.absence, absence && styles.absent, cancelled && styles.cancelled)}>
+          <span>
+            {capitalize(format(parseISO(occurrenceDate), "EEEE d MMMM", { locale: dateLocale }))}
+            {cancelled ? ` · ${t.tasks.cancelled}` : absence ? ` · ${t.tasks.absent}` : ""}
+          </span>
+          <span className={styles.occurrenceActions}>
+            {cancelled ? (
+              <Button size="sm" onClick={toggleCancelled} loading={toggleCancellation.isPending}>
+                {f.restoreOccurrence}
+              </Button>
+            ) : (
+              <>
+                {existing.subjectId !== null && (
+                  <Button
+                    size="sm"
+                    variant={absence ? "secondary" : "danger"}
+                    onClick={toggleAbsence}
+                    loading={markAbsence.isPending || deleteAbsence.isPending}
+                  >
+                    {absence ? f.unmarkAbsent : f.markAbsent}
+                  </Button>
+                )}
+                <Button size="sm" onClick={toggleCancelled} loading={toggleCancellation.isPending}>
+                  {f.cancelOccurrence}
+                </Button>
+              </>
+            )}
+          </span>
+        </div>
+      )}
+
       <Field label={f.title} error={errors.title}>
         {(id) => (
           <Input
@@ -154,6 +262,46 @@ export function ScheduleForm({ target, onClose }: { target: ScheduleFormTarget; 
           />
         )}
       </Field>
+
+      {kind === "CLASS" && subjects.length > 0 && (
+        <Field label={f.subject} error={errors.subjectId}>
+          {(id) => (
+            <Select id={id} value={subjectId} onChange={(e) => changeSubject(e.target.value)}>
+              <option value="">{f.noSubject}</option>
+              {subjects.map((s) => (
+                <option key={s.id} value={s.id}>
+                  {s.name}
+                </option>
+              ))}
+            </Select>
+          )}
+        </Field>
+      )}
+
+      {subject && (
+        <>
+          <Field label={f.classType}>
+            {() => (
+              <Segmented
+                ariaLabel={f.classType}
+                fullWidth
+                value={classType}
+                onChange={changeClassType}
+                options={[
+                  { value: "LECTURE", label: t.classType.LECTURE },
+                  { value: "EXERCISE", label: t.classType.EXERCISE },
+                ]}
+              />
+            )}
+          </Field>
+          <CheckField
+            label={f.attendanceRequired}
+            hint={f.attendanceHint}
+            checked={attendanceRequired}
+            onChange={setAttendanceRequired}
+          />
+        </>
+      )}
 
       <Field label={existing ? f.day : f.days} error={errors.dayOfWeek} hint={existing ? undefined : f.daysHint}>
         {() => (

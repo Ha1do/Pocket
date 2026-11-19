@@ -1,4 +1,4 @@
-import { ListChecks, Moon, Refrigerator, Sun } from "lucide-react";
+import { GraduationCap, ListChecks, Moon, Refrigerator, Sun } from "lucide-react";
 import { NavLink, useLocation } from "react-router";
 import { LOCALES, useI18n } from "../../i18n/i18n";
 import { cx } from "../../lib/cx";
@@ -14,6 +14,7 @@ export function Navbar() {
 
   const sections = [
     { to: "/tasks", label: t.nav.tasks, icon: ListChecks, matches: ["/tasks", "/schedule"] },
+    { to: "/study", label: t.nav.study, icon: GraduationCap, matches: ["/study"] },
     { to: "/inventory", label: t.nav.inventory, icon: Refrigerator, matches: ["/inventory"] },
   ];
 

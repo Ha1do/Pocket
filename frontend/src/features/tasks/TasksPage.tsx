@@ -1,7 +1,9 @@
-import { format, isToday } from "date-fns";
+import { format, isToday, parseISO } from "date-fns";
 import { CalendarCheck, ChevronDown, Inbox, Plus } from "lucide-react";
 import { useMemo, useState } from "react";
-import { useSchedule } from "../../api/schedule";
+import { useSearchParams } from "react-router";
+import { useCancellations, useSchedule } from "../../api/schedule";
+import { useAbsences, useAssessments, useSemester, useSubjects } from "../../api/study";
 import { useTasks } from "../../api/tasks";
 import type { ScheduleEntry, Task } from "../../api/types";
 import { Page, Panel } from "../../components/layout/Page";
@@ -10,14 +12,17 @@ import { EmptyState, ErrorState, LoadingState } from "../../components/ui/EmptyS
 import { useI18n } from "../../i18n/i18n";
 import { formatDuration, minutesOf, occursOn, toISODate } from "../../lib/dates";
 import { PRIORITY_RANK } from "../../lib/labels";
+import { byDeadline, cancelledSet, isCancelled, semesterWeek } from "../../lib/study";
 import { capitalize } from "../../lib/text";
 import { ScheduleForm, type ScheduleFormTarget } from "../schedule/ScheduleForm";
+import { AssessmentForm, type AssessmentFormTarget } from "../study/AssessmentForm";
+import { AssessmentRow, planTaskDefaults } from "../study/AssessmentRow";
 import { DayPicker } from "./DayPicker";
 import { PlannerTabs } from "./PlannerTabs";
 import { QuickAdd } from "./QuickAdd";
 import { TaskForm, type TaskFormTarget } from "./TaskForm";
 import { TaskItem } from "./TaskItem";
-import { Timeline } from "./Timeline";
+import { Timeline, type ClassAnnotation } from "./Timeline";
 import styles from "./TasksPage.module.css";
 
 /** Most important first, then nearest deadline, then oldest. */
@@ -54,11 +59,23 @@ function TaskList({ tasks, onOpen }: { tasks: Task[]; onOpen: (t: Task) => void 
 }
 
 export function TasksPage() {
-  const [date, setDate] = useState(() => new Date());
+  const [params] = useSearchParams();
+  // ?date=2026-11-24 opens that day (links from the overview)
+  const [date, setDate] = useState(() => {
+    const requested = params.get("date");
+    return requested && /^\d{4}-\d{2}-\d{2}$/.test(requested) ? parseISO(requested) : new Date();
+  });
   const [taskForm, setTaskForm] = useState<TaskFormTarget | null>(null);
   const [entryForm, setEntryForm] = useState<ScheduleFormTarget | null>(null);
+  const [assessmentForm, setAssessmentForm] = useState<AssessmentFormTarget | null>(null);
   const tasksQuery = useTasks();
   const scheduleQuery = useSchedule();
+  const assessmentsQuery = useAssessments();
+  const absencesQuery = useAbsences();
+  const subjectsQuery = useSubjects();
+  const cancellationsQuery = useCancellations();
+  const semester = useSemester().data;
+  const cancelled = useMemo(() => cancelledSet(cancellationsQuery.data), [cancellationsQuery.data]);
   const { t, dateLocale } = useI18n();
 
   const iso = toISODate(date);
@@ -76,32 +93,69 @@ export function TasksPage() {
         (task.plannedDate === iso ||
           (viewingToday && task.plannedDate !== null && task.plannedDate < iso && task.status !== "DONE")),
     );
-    const busyMinutes = [...entries, ...timed].reduce(
+    // Cancelled classes stay on the timeline (marked) but the time is free
+    const cancelledIds = new Set(entries.filter((e) => isCancelled(cancelled, e.id, iso)).map((e) => e.id));
+    const held = entries.filter((e) => !cancelledIds.has(e.id));
+    const busyMinutes = [...held, ...timed].reduce(
       (sum, item) => sum + (item.endTime ? minutesOf(item.endTime) - minutesOf(item.startTime!) : 30),
       0,
     );
-    return { entries, timed, untimed, busyMinutes };
-  }, [tasks, schedule, date, iso, viewingToday]);
+    return { entries, held, cancelled: cancelledIds, timed, untimed, busyMinutes };
+  }, [tasks, schedule, cancelled, date, iso, viewingToday]);
 
   const backlog = useMemo(() => tasks.filter((task) => !task.plannedDate), [tasks]);
+  const assessments = useMemo(() => assessmentsQuery.data ?? [], [assessmentsQuery.data]);
+  const subjectById = useMemo(
+    () => new Map((subjectsQuery.data ?? []).map((s) => [s.id, s])),
+    [subjectsQuery.data],
+  );
+
+  // Study deadlines of this day, and per entry: cancelled? tests written there? was I absent?
+  const study = useMemo(() => {
+    const due = assessments.filter((a) => a.dueDate === iso).sort(byDeadline);
+    const annotations = new Map<number, ClassAnnotation>();
+    day.entries.forEach((entry) => {
+      annotations.set(entry.id, {
+        cancelled: day.cancelled.has(entry.id),
+        tests: due.filter((a) => a.atClass && a.classEntryId === entry.id),
+        absent:
+          entry.subjectId !== null &&
+          (absencesQuery.data ?? []).some((a) => a.subjectId === entry.subjectId && a.date === iso),
+      });
+    });
+    return { due, annotations };
+  }, [assessments, absencesQuery.data, day.entries, day.cancelled, iso]);
+
+  const plannedCount = useMemo(() => {
+    const counts = new Map<number, number>();
+    tasks.forEach((task) => {
+      if (task.assessmentId !== null && task.status !== "DONE") {
+        counts.set(task.assessmentId, (counts.get(task.assessmentId) ?? 0) + 1);
+      }
+    });
+    return counts;
+  }, [tasks]);
 
   const hasItems = (d: Date) => {
     const dIso = toISODate(d);
     return (
       schedule.some((e) => occursOn(e, d)) ||
-      tasks.some((task) => task.plannedDate === dIso && task.status !== "DONE")
+      tasks.some((task) => task.plannedDate === dIso && task.status !== "DONE") ||
+      assessments.some((a) => a.dueDate === dIso && a.completedAt === null)
     );
   };
 
   const openTask = (task: Task) => setTaskForm({ task });
-  const openEntry = (entry: ScheduleEntry) => setEntryForm({ entry });
+  const openEntry = (entry: ScheduleEntry) => setEntryForm({ entry, date: iso });
 
   const error = tasksQuery.error ?? scheduleQuery.error;
   const loading = tasksQuery.isPending || scheduleQuery.isPending;
   const taskCount = day.timed.length + day.untimed.length;
 
+  const week = semesterWeek(semester, date);
   const summary = [
-    day.entries.length > 0 && t.tasks.scheduled(day.entries.length),
+    week !== null && semester && t.tasks.week(week, semester.weeks),
+    day.held.length > 0 && t.tasks.scheduled(day.held.length),
     taskCount > 0 && t.tasks.tasks(taskCount),
     day.busyMinutes > 0 && t.tasks.busy(formatDuration(day.busyMinutes, t)),
   ]
@@ -143,6 +197,7 @@ export function TasksPage() {
               isToday={viewingToday}
               entries={day.entries}
               tasks={day.timed}
+              annotations={study.annotations}
               onOpenTask={openTask}
               onOpenEntry={openEntry}
               onCreateAt={(time) => setTaskForm({ defaults: { plannedDate: iso, startTime: time } })}
@@ -150,8 +205,26 @@ export function TasksPage() {
           </Panel>
 
           <div className={styles.side}>
+            {study.due.length > 0 && (
+              <Panel title={t.tasks.studyToday} count={study.due.filter((a) => a.completedAt === null).length}>
+                {study.due.map((a) => (
+                  <AssessmentRow
+                    key={a.id}
+                    assessment={a}
+                    subject={subjectById.get(a.subjectId)}
+                    showSubject
+                    plannedCount={plannedCount.get(a.id)}
+                    onOpen={(assessment) => setAssessmentForm({ assessment })}
+                    onPlan={(assessment) =>
+                      setTaskForm({ defaults: planTaskDefaults(assessment, subjectById.get(assessment.subjectId)) })
+                    }
+                  />
+                ))}
+              </Panel>
+            )}
+
             <Panel
-              title={viewingToday ? t.tasks.todoToday : t.tasks.todoOn(format(date, "EEE d", { locale: dateLocale }))}
+              title={viewingToday ? t.tasks.todoToday : t.tasks.todoOn(format(date, "EEEEEE d", { locale: dateLocale }))}
               count={day.untimed.filter((task) => task.status !== "DONE").length}
             >
               <QuickAdd placeholder={t.tasks.addForDay} defaults={{ plannedDate: iso }} />
@@ -180,6 +253,7 @@ export function TasksPage() {
 
       {taskForm && <TaskForm target={taskForm} onClose={() => setTaskForm(null)} />}
       {entryForm && <ScheduleForm target={entryForm} onClose={() => setEntryForm(null)} />}
+      {assessmentForm && <AssessmentForm target={assessmentForm} onClose={() => setAssessmentForm(null)} />}
     </Page>
   );
 }

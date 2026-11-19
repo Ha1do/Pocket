@@ -2,7 +2,7 @@ import { MapPin } from "lucide-react";
 import type { CSSProperties } from "react";
 import { useEffect, useMemo, useState } from "react";
 import { useSetTaskStatus } from "../../api/tasks";
-import type { ScheduleEntry, Task } from "../../api/types";
+import type { Assessment, ScheduleEntry, Task } from "../../api/types";
 import { Checkbox } from "../../components/ui/Checkbox";
 import { cx } from "../../lib/cx";
 import { minutesOf, shortTime } from "../../lib/dates";
@@ -27,16 +27,26 @@ function useNowMinutes() {
   return now.getHours() * 60 + now.getMinutes();
 }
 
+/** Extra info for a class on this particular day. */
+export interface ClassAnnotation {
+  /** "No class this day": the block stays visible but the time is free */
+  cancelled: boolean;
+  /** Tests/exams written during this class */
+  tests: Assessment[];
+  absent: boolean;
+}
+
 interface TimelineProps {
   isToday: boolean;
   entries: ScheduleEntry[];
   tasks: Task[];
+  annotations?: Map<number, ClassAnnotation>;
   onOpenTask: (task: Task) => void;
   onOpenEntry: (entry: ScheduleEntry) => void;
   onCreateAt: (time: string) => void;
 }
 
-export function Timeline({ isToday, entries, tasks, onOpenTask, onOpenEntry, onCreateAt }: TimelineProps) {
+export function Timeline({ isToday, entries, tasks, annotations, onOpenTask, onOpenEntry, onCreateAt }: TimelineProps) {
   const nowMinutes = useNowMinutes();
   const setStatus = useSetTaskStatus();
   const { t } = useI18n();
@@ -91,17 +101,37 @@ export function Timeline({ isToday, entries, tasks, onOpenTask, onOpenEntry, onC
 
         if (block.type === "entry") {
           const { entry } = block;
+          const note = annotations?.get(entry.id);
           return (
             <button
               key={block.key}
               type="button"
-              className={cx(styles.block, styles[`kind${entry.kind}`], compact && styles.compact)}
+              className={cx(
+                styles.block,
+                styles[`kind${entry.kind}`],
+                compact && styles.compact,
+                note?.absent && !note.cancelled && styles.absent,
+                note?.cancelled && styles.cancelled,
+              )}
               style={style}
               onClick={() => onOpenEntry(entry)}
             >
-              <span className={styles.blockTitle}>{entry.title}</span>
+              <span className={styles.blockTitle}>
+                {entry.title}
+                {note?.tests.map((test) => (
+                  <span key={test.id} className={styles.testTag}>
+                    {t.assessmentKind[test.kind]}: {test.title}
+                  </span>
+                ))}
+                {note?.cancelled ? (
+                  <span className={styles.cancelledTag}>{t.tasks.cancelled}</span>
+                ) : (
+                  note?.absent && <span className={styles.absentTag}>{t.tasks.absent}</span>
+                )}
+              </span>
               <span className={styles.blockMeta}>
-                {shortTime(entry.startTime)}–{shortTime(entry.endTime)} · {t.kind[entry.kind]}
+                {shortTime(entry.startTime)}–{shortTime(entry.endTime)} ·{" "}
+                {entry.classType ? t.classType[entry.classType] : t.kind[entry.kind]}
                 {entry.location && (
                   <>
                     {" "}

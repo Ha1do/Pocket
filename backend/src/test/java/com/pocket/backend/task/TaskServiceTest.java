@@ -14,7 +14,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 class TaskServiceTest {
 
     private static TaskRequest request(LocalDate planned, LocalTime start, LocalTime end, LocalDate due, LocalTime dueTime) {
-        return new TaskRequest("Task", null, null, null, planned, start, end, due, dueTime, null);
+        return new TaskRequest("Task", null, null, null, planned, start, end, due, dueTime, null, null);
     }
 
     @Test

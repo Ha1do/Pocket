@@ -2,10 +2,11 @@
 
 [![CI](https://github.com/Ha1do/Pocket/actions/workflows/ci.yml/badge.svg)](https://github.com/Ha1do/Pocket/actions/workflows/ci.yml)
 
-A personal planner that combines three things I kept juggling in different apps:
+A personal planner that combines the things I kept juggling in different apps:
 
 - **Tasks.** Plan tasks on a day's timeline or keep them in a priority-sorted backlog, with deadlines and locations.
 - **Weekly schedule.** University classes, work shifts and workouts with times, duration and place. They appear on every day's timeline automatically.
+- **Study.** Subjects with their lectures and exercises, tests and assignments with deadlines (a test written at a class is due at that class), points towards the zápočet and the exam, and absences against the allowed limit. An overview of the next two weeks shows every deadline, so time can be set aside early.
 - **Inventory.** What I bought, where it's stored, whether it's mine or shared with roommates, and when it expires.
 
 ## Stack
@@ -63,9 +64,19 @@ docker compose up --build      # http://localhost:8080
 | PATCH | `/api/tasks/{id}/status` | `{ "status": "DONE" }` |
 | GET/POST | `/api/schedule` | weekly recurring entries |
 | PUT/DELETE | `/api/schedule/{id}` | |
+| GET | `/api/schedule/cancellations` | cancelled occurrences ("no class this day") |
+| PUT/DELETE | `/api/schedule/{id}/cancellations/{date}` | cancel / restore one occurrence; cancelling all of a subject's classes that day removes its absence |
+| GET/PUT | `/api/semester` | `{ "startDate": "2026-09-21", "weeks": 13 }`; classes of subjects run inside it (204 until set) |
 | GET/POST | `/api/inventory` | `?includeConsumed=true` to see used-up items |
 | PUT/DELETE | `/api/inventory/{id}` | |
 | POST | `/api/inventory/{id}/consume` · `/restore` | mark used up / undo |
+| GET/POST | `/api/subjects` | subjects with grading (credit + exam split, or classified) and absence limit |
+| PUT/DELETE | `/api/subjects/{id}` | deleting removes its assessments and absences, keeps its classes |
+| GET/POST | `/api/assessments` | tests, assignments, projects, exams with deadlines and points |
+| PUT/DELETE | `/api/assessments/{id}` | |
+| PATCH | `/api/assessments/{id}/completed` | `{ "completed": true }` |
+| GET/POST | `/api/absences` | one per subject and day; POST is idempotent |
+| DELETE | `/api/absences/{id}` | |
 
 ## Known issues
 

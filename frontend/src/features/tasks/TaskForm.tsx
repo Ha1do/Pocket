@@ -1,6 +1,7 @@
-import { Trash2 } from "lucide-react";
+import { GraduationCap, Trash2 } from "lucide-react";
 import { useState } from "react";
 import { ApiError } from "../../api/client";
+import { useAssessments, useSubjects } from "../../api/study";
 import { useDeleteTask, useSaveTask } from "../../api/tasks";
 import type { Task, TaskInput, TaskPriority, TaskStatus } from "../../api/types";
 import { Button } from "../../components/ui/Button";
@@ -10,6 +11,7 @@ import { Segmented } from "../../components/ui/Segmented";
 import { useToast } from "../../components/ui/Toast";
 import { useI18n } from "../../i18n/i18n";
 import { shortTime } from "../../lib/dates";
+import styles from "./TaskForm.module.css";
 
 /** What the form opens with: an existing task, or defaults for a new one. */
 export type TaskFormTarget = { task: Task } | { defaults: Partial<TaskInput> };
@@ -25,6 +27,7 @@ interface Draft {
   dueDate: string;
   dueTime: string;
   location: string;
+  assessmentId: number | null;
 }
 
 function toDraft(target: TaskFormTarget): Draft {
@@ -40,6 +43,7 @@ function toDraft(target: TaskFormTarget): Draft {
     dueDate: t.dueDate ?? "",
     dueTime: shortTime(t.dueTime),
     location: t.location ?? "",
+    assessmentId: t.assessmentId ?? null,
   };
 }
 
@@ -57,6 +61,7 @@ function toInput(d: Draft): TaskInput {
     dueDate: orNull(d.dueDate),
     dueTime: orNull(d.dueTime),
     location: orNull(d.location),
+    assessmentId: d.assessmentId,
   };
 }
 
@@ -72,6 +77,10 @@ export function TaskForm({ target, onClose }: { target: TaskFormTarget; onClose:
   const toast = useToast();
   const { t } = useI18n();
   const f = t.taskForm;
+  const assessments = useAssessments().data;
+  const subjects = useSubjects().data;
+  const linked = assessments?.find((a) => a.id === draft.assessmentId);
+  const linkedSubject = subjects?.find((s) => s.id === linked?.subjectId);
 
   const set = <K extends keyof Draft>(key: K, value: Draft[K]) => {
     setDraft((d) => ({ ...d, [key]: value }));
@@ -143,6 +152,14 @@ export function TaskForm({ target, onClose }: { target: TaskFormTarget; onClose:
           />
         )}
       </Field>
+
+      {linked && (
+        <p className={styles.linked}>
+          <GraduationCap />
+          {linkedSubject ? `${linkedSubject.name} · ` : ""}
+          {t.assessmentKind[linked.kind]}: {linked.title}
+        </p>
+      )}
 
       <Field label={f.priority}>
         {() => (

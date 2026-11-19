@@ -38,6 +38,22 @@ public class ScheduleEntry extends BaseEntity {
     private LocalDate validFrom;
     private LocalDate validUntil;
 
+    /** For classes: the subject, lecture/exercise and whether missing it counts as an absence. */
+    private Long subjectId;
+
+    @Enumerated(EnumType.STRING)
+    private ClassType classType;
+
+    @Column(nullable = false)
+    private boolean attendanceRequired;
+
+    /** Does this weekly entry take place on that date (right weekday, inside its period)? */
+    public boolean occursOn(LocalDate date) {
+        return date.getDayOfWeek() == dayOfWeek
+                && (validFrom == null || !date.isBefore(validFrom))
+                && (validUntil == null || !date.isAfter(validUntil));
+    }
+
     public String getTitle() { return title; }
     public void setTitle(String title) { this.title = title; }
 
@@ -64,4 +80,13 @@ public class ScheduleEntry extends BaseEntity {
 
     public LocalDate getValidUntil() { return validUntil; }
     public void setValidUntil(LocalDate validUntil) { this.validUntil = validUntil; }
+
+    public Long getSubjectId() { return subjectId; }
+    public void setSubjectId(Long subjectId) { this.subjectId = subjectId; }
+
+    public ClassType getClassType() { return classType; }
+    public void setClassType(ClassType classType) { this.classType = classType; }
+
+    public boolean isAttendanceRequired() { return attendanceRequired; }
+    public void setAttendanceRequired(boolean attendanceRequired) { this.attendanceRequired = attendanceRequired; }
 }

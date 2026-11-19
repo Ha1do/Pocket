@@ -34,3 +34,33 @@
   border-color: var(--accent);
   color: var(--accent-text);
 }
+
+.absence {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface-2);
+  font-weight: 550;
+}
+
+.absent {
+  border-color: color-mix(in srgb, var(--danger) 40%, var(--border));
+  background: var(--danger-soft);
+  color: var(--danger);
+}
+
+.cancelled {
+  border-style: dashed;
+  color: var(--text-muted);
+}
+
+.occurrenceActions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 6px;
+}

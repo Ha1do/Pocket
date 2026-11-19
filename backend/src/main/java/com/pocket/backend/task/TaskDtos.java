@@ -23,7 +23,8 @@ public final class TaskDtos {
             LocalTime endTime,
             LocalDate dueDate,
             LocalTime dueTime,
-            @Size(max = 200) String location
+            @Size(max = 200) String location,
+            Long assessmentId
     ) {
     }
 
@@ -42,6 +43,7 @@ public final class TaskDtos {
             LocalDate dueDate,
             LocalTime dueTime,
             String location,
+            Long assessmentId,
             Instant completedAt,
             Instant createdAt,
             Instant updatedAt
@@ -50,7 +52,7 @@ public final class TaskDtos {
             return new TaskResponse(
                     task.getId(), task.getTitle(), task.getNotes(), task.getStatus(), task.getPriority(),
                     task.getPlannedDate(), task.getStartTime(), task.getEndTime(),
-                    task.getDueDate(), task.getDueTime(), task.getLocation(),
+                    task.getDueDate(), task.getDueTime(), task.getLocation(), task.getAssessmentId(),
                     task.getCompletedAt(), task.getCreatedAt(), task.getUpdatedAt());
         }
     }

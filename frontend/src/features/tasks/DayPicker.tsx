@@ -32,7 +32,7 @@ export function DayPicker({ value, onChange, hasItems }: DayPickerProps) {
               className={cx(styles.day, selected && styles.selected, isToday(day) && styles.today)}
               onClick={() => onChange(day)}
             >
-              <span className={styles.weekday}>{format(day, "EEE", { locale: dateLocale })}</span>
+              <span className={styles.weekday}>{format(day, "EEEEEE", { locale: dateLocale })}</span>
               <span className={styles.number}>{format(day, "d")}</span>
               <span className={cx(styles.dot, hasItems(day) && styles.dotOn)} />
             </button>

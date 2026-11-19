@@ -118,3 +118,10 @@
     gap: 2px;
   }
 }
+
+@media (max-width: 480px) {
+  /* Three sections don't fit with labels on small phones: keep only the active one's label */
+  .tab:not(.active) span {
+    display: none;
+  }
+}

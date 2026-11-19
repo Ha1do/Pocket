@@ -109,6 +109,7 @@ export function SchedulePage() {
                         <span className={styles.blockTitle}>{entry.title}</span>
                         <span className={styles.blockMeta}>
                           {shortTime(entry.startTime)}–{shortTime(entry.endTime)}
+                          {entry.classType && ` · ${t.classTypeShort[entry.classType]}`}
                         </span>
                         {entry.location && height > 60 && (
                           <span className={styles.blockMeta}>

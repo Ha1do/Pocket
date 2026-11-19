@@ -41,6 +41,7 @@ export function QuickAdd({ placeholder, defaults }: { placeholder: string; defau
               dueDate: null,
               dueTime: null,
               location: null,
+              assessmentId: null,
               ...defaults,
             },
           },

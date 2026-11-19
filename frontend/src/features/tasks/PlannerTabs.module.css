@@ -1,0 +1,6 @@
+@media (max-width: 520px) {
+  /* Keep the active view's name, show icons only for the others */
+  .tabs a:not([aria-current="page"]) .label {
+    display: none;
+  }
+}
